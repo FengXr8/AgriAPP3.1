@@ -8,19 +8,36 @@ import java.util.List;
 public class ControlSuggestionDTO {
 
     private String suggestionId;
+    private Integer diseaseId;
+    private String recognitionId;
     private String diseaseName;
     private List<String> preventionMethods;
     private List<String> chemicalControls;
     private List<String> biologicalControls;
     private String precautions;
 
-    // Getter and Setter
     public String getSuggestionId() {
         return suggestionId;
     }
 
     public void setSuggestionId(String suggestionId) {
         this.suggestionId = suggestionId;
+    }
+
+    public Integer getDiseaseId() {
+        return diseaseId;
+    }
+
+    public void setDiseaseId(Integer diseaseId) {
+        this.diseaseId = diseaseId;
+    }
+
+    public String getRecognitionId() {
+        return recognitionId;
+    }
+
+    public void setRecognitionId(String recognitionId) {
+        this.recognitionId = recognitionId;
     }
 
     public String getDiseaseName() {

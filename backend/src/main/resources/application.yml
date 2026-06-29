@@ -27,3 +27,8 @@ agri:
       text-model: ${ARK_TEXT_MODEL:${DOUBAO_MODEL:}}
       vision-model: ${ARK_VISION_MODEL:}
       timeout-seconds: 30
+  recognition:
+    enabled: ${AGRI_RECOGNITION_ENABLED:true}
+    mock-fallback: ${AGRI_RECOGNITION_MOCK_FALLBACK:true}
+    base-url: ${AGRI_RECOGNITION_URL:http://localhost:8000}
+    timeout-seconds: 60

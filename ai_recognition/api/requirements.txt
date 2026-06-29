@@ -1,0 +1,9 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.12
+pydantic==2.10.3
+numpy==2.3.5
+opencv-python==4.12.0.88
+onnxruntime==1.27.0
+Pillow==11.1.0
+# torch==2.6.0  # Mock阶段暂不需要，如训练或推理可启用；Python 3.14 需用 2.6.0+

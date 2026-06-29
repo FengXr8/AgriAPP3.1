@@ -1,0 +1,4 @@
+opencv-python==4.13.0.92
+numpy==2.5.0
+pillow==12.2.0
+tqdm==4.68.3

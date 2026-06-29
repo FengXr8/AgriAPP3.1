@@ -12,9 +12,12 @@ import AIChatScreen from '../modules/ai/screens/AIChatScreen';
 import DiseaseScreen from '../modules/disease/screens/DiseaseScreen';
 import CropScreen from '../modules/crop/screens/CropScreen';
 import ProfileScreen from '../modules/profile/screens/ProfileScreen';
+import PrivacyPolicyScreen from '../modules/profile/screens/PrivacyPolicyScreen';
+import UserAgreementScreen from '../modules/profile/screens/UserAgreementScreen';
 
 const Tab = createBottomTabNavigator();
 const HomeStack = createNativeStackNavigator();
+const ProfileStack = createNativeStackNavigator();
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -26,6 +29,16 @@ function HomeStackNavigator() {
       <HomeStack.Screen name="ClimateDetail" component={ClimateDetailScreen} />
       <HomeStack.Screen name="PlantingLog" component={PlantingLogScreen} />
     </HomeStack.Navigator>
+  );
+}
+
+function ProfileStackNavigator() {
+  return (
+    <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
+      <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
+      <ProfileStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
+      <ProfileStack.Screen name="UserAgreement" component={UserAgreementScreen} />
+    </ProfileStack.Navigator>
   );
 }
 
@@ -66,7 +79,7 @@ export default function AppNavigator() {
           <Tab.Screen name="AI问答" component={AIChatScreen} />
           <Tab.Screen name="病虫害识别" component={DiseaseScreen} />
           <Tab.Screen name="作物管理" component={CropScreen} />
-          <Tab.Screen name="我的" component={ProfileScreen} />
+          <Tab.Screen name="我的" component={ProfileStackNavigator} />
         </Tab.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

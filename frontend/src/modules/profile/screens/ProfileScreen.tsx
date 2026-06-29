@@ -22,6 +22,8 @@ type TabParamList = {
   '病虫害识别': undefined;
   '作物管理': undefined;
   '我的': undefined;
+  PrivacyPolicy: undefined;
+  UserAgreement: undefined;
 };
 
 export default function ProfileScreen() {
@@ -272,11 +274,11 @@ export default function ProfileScreen() {
         {/* 底部信息 */}
         <View style={styles.footer}>
           <View style={styles.footerLinks}>
-            <TouchableOpacity onPress={() => Alert.alert('提示', '隐私政策功能开发中')}>
+            <TouchableOpacity onPress={() => navigation.navigate('PrivacyPolicy')}>
               <Text style={styles.footerLink}>隐私政策</Text>
             </TouchableOpacity>
             <Text style={styles.footerDivider}>|</Text>
-            <TouchableOpacity onPress={() => Alert.alert('提示', '用户协议功能开发中')}>
+            <TouchableOpacity onPress={() => navigation.navigate('UserAgreement')}>
               <Text style={styles.footerLink}>用户协议</Text>
             </TouchableOpacity>
           </View>

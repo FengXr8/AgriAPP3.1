@@ -1,13 +1,23 @@
 {
   "expo": {
-    "name": "SmartAgri",
+    "name": "智农",
     "slug": "SmartAgri",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#E6F4FE"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourcompany.smartagri",
+      "infoPlist": {
+        "NSCameraUsageDescription": "允许应用访问相机，用于拍摄作物病虫害图片进行识别。",
+        "NSPhotoLibraryUsageDescription": "允许应用访问相册，用于选择作物病虫害图片进行识别。"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +27,14 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.SmartAgri"
+      "package": "com.yourcompany.smartagri",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,6 +48,11 @@
           "cameraPermission": "允许应用访问相机，用于拍摄作物病虫害图片进行识别。"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "8df046f3-605a-4d4e-be85-075f256cc8b8"
+      }
+    }
   }
 }

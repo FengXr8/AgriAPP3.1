@@ -1,0 +1,21 @@
+# ============================================================
+# 线上 API 推理专用依赖（生产环境只装这份）
+# 体积 < 300MB，不含 torch/torchvision
+# 兼容 Python 3.9 - 3.14
+# ============================================================
+
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.12
+pydantic==2.10.3
+Pillow==11.1.0
+numpy==2.3.5
+opencv-python==4.12.0.88
+python-dotenv==1.0.1
+python-json-logger==2.0.7
+cryptography==44.0.0
+
+# ---- ONNX Runtime：CPU 版（默认，Windows/无卡服务器用）----
+onnxruntime==1.27.0
+# ---- GPU 版（CUDA 11.8+ 服务器）：注释上面一行，启用下面这行 ----
+# onnxruntime-gpu==1.27.0

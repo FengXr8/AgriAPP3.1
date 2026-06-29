@@ -29,6 +29,7 @@ export default function DiseaseScreen() {
   const [showCropModal, setShowCropModal] = useState(false);
   const [crops, setCrops] = useState<string[]>([]);
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
+  const [selectedSuggestionTab, setSelectedSuggestionTab] = useState<'prevention' | 'chemical' | 'biological'>('prevention');
   const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -172,17 +173,13 @@ export default function DiseaseScreen() {
     const source = type === 'camera' ? 'camera' : 'album';
 
     recognitionService.uploadImage(imageUri, source)
-      .then((uploadResult) => {
+      .then((recognitionResult) => {
         if (progressIntervalRef.current) {
           clearInterval(progressIntervalRef.current);
           progressIntervalRef.current = null;
         }
         setProgress(100);
 
-        // 获取识别结果
-        return recognitionService.getResult(uploadResult.id);
-      })
-      .then((recognitionResult) => {
         if (recognitionResult) {
           const newResult: DiseaseResult = {
             name: recognitionResult.pestName,
@@ -212,7 +209,6 @@ export default function DiseaseScreen() {
         setState('result');
       })
       .catch((error) => {
-        // 清理 interval
         if (progressIntervalRef.current) {
           clearInterval(progressIntervalRef.current);
           progressIntervalRef.current = null;
@@ -230,6 +226,7 @@ export default function DiseaseScreen() {
     setSuggestion(null);
     setProgress(0);
     setSelectedImageUri(null);
+    setSelectedSuggestionTab('prevention');
     setState('idle');
   };
 
@@ -238,6 +235,7 @@ export default function DiseaseScreen() {
     setSuggestion(null);
     setProgress(0);
     setSelectedImageUri(null);
+    setSelectedSuggestionTab('prevention');
     setState('idle');
   };
 
@@ -322,14 +320,18 @@ export default function DiseaseScreen() {
   );
 
   const renderResult = () => (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <View style={styles.resultHeader}>
-          <Text style={styles.resultIcon}>✅</Text>
-          <Text style={styles.resultTitle}>识别完成</Text>
+    <View style={styles.resultPage}>
+      <View style={styles.resultNav}>
+        <View style={styles.navLeft}>
+          <Ionicons name="camera" size={20} color="#4CAF50" />
+          <Text style={styles.resultNavTitle}>病虫害识别</Text>
         </View>
+        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color="#333" />
+        </TouchableOpacity>
+      </View>
 
-        {/* 图片预览 */}
+      <ScrollView style={styles.resultScrollView} contentContainerStyle={styles.resultScrollContent}>
         {selectedImageUri && (
           <View style={styles.imagePreviewContainer}>
             <Image
@@ -340,46 +342,130 @@ export default function DiseaseScreen() {
           </View>
         )}
 
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>病害名称</Text>
-          <Text style={styles.infoValue}>{result?.name}</Text>
+        <View style={styles.summaryCard}>
+          <View style={styles.confidenceCard}>
+            <Text style={styles.confidenceValue}>{result?.confidence}</Text>
+            <Text style={styles.confidenceLabel}>置信度</Text>
+          </View>
+          <View style={styles.infoCard}>
+            <Text style={styles.infoTag}>病害名称</Text>
+            <Text style={styles.diseaseName}>{result?.name}</Text>
+            <View style={styles.levelContainer}>
+              <Text style={styles.levelLabel}>危害等级</Text>
+              <Text style={[styles.levelValue, { color: getLevelColor(result?.level || '') }]}>
+                {result?.level}
+              </Text>
+            </View>
+          </View>
         </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>置信度</Text>
-          <Text style={[styles.infoValue, { color: getLevelColor(result?.level || '') }]}>
-            {result?.confidence}
-          </Text>
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>典型症状</Text>
+          <View style={styles.symptomsList}>
+            {(result?.suggestion?.split('\n').filter(s => s.trim()) || [
+              '叶片出现异常斑点或变色',
+              '病斑可能继续扩散，影响长势',
+              '建议结合田间情况复核',
+            ]).map((symptom, index) => (
+              <View key={index} style={styles.symptomItem}>
+                <Text style={styles.symptomBullet}>•</Text>
+                <Text style={styles.symptomText}>{symptom}</Text>
+              </View>
+            ))}
+          </View>
         </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>危害等级</Text>
-          <Text style={[styles.infoValue, { color: getLevelColor(result?.level || '') }]}>
-            {result?.level}
-          </Text>
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>防治建议</Text>
+          <View style={styles.tabsContainer}>
+            <TouchableOpacity
+              style={[styles.tab, selectedSuggestionTab === 'prevention' && styles.activeTab]}
+              onPress={() => setSelectedSuggestionTab('prevention')}
+            >
+              <Text style={[styles.tabText, selectedSuggestionTab === 'prevention' && styles.activeTabText]}>预防方法</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, selectedSuggestionTab === 'chemical' && styles.activeTab]}
+              onPress={() => setSelectedSuggestionTab('chemical')}
+            >
+              <Text style={[styles.tabText, selectedSuggestionTab === 'chemical' && styles.activeTabText]}>化学防治</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, selectedSuggestionTab === 'biological' && styles.activeTab]}
+              onPress={() => setSelectedSuggestionTab('biological')}
+            >
+              <Text style={[styles.tabText, selectedSuggestionTab === 'biological' && styles.activeTabText]}>生物防治</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.tabContent}>
+            {selectedSuggestionTab === 'prevention' && (
+              <View style={styles.suggestionList}>
+                {(suggestion?.measures || result?.suggestion?.split('\n').filter(s => s.trim()) || [
+                  '加强田间管理，保持通风透光',
+                  '及时清除病株，减少传染源',
+                  '合理施肥，增强作物抗病能力',
+                ]).map((item, index) => (
+                  <View key={index} style={styles.suggestionItem}>
+                    <Text style={styles.suggestionBullet}>✓</Text>
+                    <Text style={styles.suggestionText}>{item}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            {selectedSuggestionTab === 'chemical' && (
+              <View style={styles.suggestionList}>
+                {suggestion?.medication ? [
+                  `药剂名称：${suggestion.medication.name}`,
+                  `使用方法：${suggestion.medication.usage}`,
+                  `用量：${suggestion.medication.dosage}`,
+                  `注意事项：${suggestion.medication.notes}`,
+                ] : [
+                  '建议咨询当地农技人员后选择药剂。',
+                  '根据病害严重程度和药剂说明使用。',
+                  '注意药剂轮换，避免抗药性。',
+                ].map((item, index) => (
+                  <View key={index} style={styles.suggestionItem}>
+                    <Text style={styles.suggestionBullet}>✓</Text>
+                    <Text style={styles.suggestionText}>{item}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            {selectedSuggestionTab === 'biological' && (
+              <View style={styles.suggestionList}>
+                {[
+                  '可结合生物菌剂、诱捕、防虫网等绿色防控方式，具体以当地农技建议为准。',
+                  '利用天敌昆虫控制害虫数量。',
+                  '使用生物农药，减少化学农药使用。',
+                ].map((item, index) => (
+                  <View key={index} style={styles.suggestionItem}>
+                    <Text style={styles.suggestionBullet}>✓</Text>
+                    <Text style={styles.suggestionText}>{item}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
         </View>
 
-        <View style={styles.suggestionBox}>
-          <Text style={styles.suggestionTitle}>防治建议</Text>
-          <Text style={styles.suggestionContent}>{result?.suggestion}</Text>
-        </View>
+        {suggestion?.precautions && suggestion.precautions.length > 0 && (
+          <View style={styles.precautionsBox}>
+            <Text style={styles.precautionsTitle}>⚠️ 注意事项</Text>
+            <View style={styles.suggestionList}>
+              {suggestion.precautions.map((item, index) => (
+                <View key={index} style={styles.suggestionItem}>
+                  <Text style={styles.suggestionBullet}>✓</Text>
+                  <Text style={styles.suggestionText}>{item}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
 
-        <View style={styles.actionButtons}>
-          <TouchableOpacity style={styles.secondaryButton} onPress={handleBack}>
-            <Text style={styles.secondaryButtonText}>返回</Text>
-          </TouchableOpacity>
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
 
-          <TouchableOpacity style={styles.secondaryButton} onPress={handleShare}>
-            <Ionicons name="share-outline" size={20} color="#4CAF50" />
-            <Text style={[styles.secondaryButtonText, { color: '#4CAF50' }]}>分享</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.secondaryButton} onPress={handleSaveToCrop}>
-            <Ionicons name="save-outline" size={20} color="#4CAF50" />
-            <Text style={[styles.secondaryButtonText, { color: '#4CAF50' }]}>保存到作物</Text>
-          </TouchableOpacity>
-        </View>
-
+      <View style={styles.bottomButtonContainer}>
         <TouchableOpacity style={styles.retryButton} onPress={handleRetry}>
           <Text style={styles.retryButtonText}>重新识别</Text>
         </TouchableOpacity>
@@ -639,17 +725,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
   },
-  imagePreviewContainer: {
-    width: '100%',
-    marginBottom: 16,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#f5f5f5',
-  },
-  previewImage: {
-    width: '100%',
-    height: 180,
-  },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -825,5 +900,230 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
     fontWeight: '500',
+  },
+  resultPage: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  resultNav: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    paddingTop: 40,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  navLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  resultNavTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  backButton: {
+    padding: 8,
+  },
+  resultScrollView: {
+    flex: 1,
+    marginTop: 70,
+  },
+  resultScrollContent: {
+    padding: 16,
+    paddingBottom: 120,
+  },
+  imagePreviewContainer: {
+    width: '100%',
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  previewImage: {
+    width: '100%',
+    height: 230,
+  },
+  summaryCard: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  confidenceCard: {
+    flex: 1,
+    alignItems: 'center',
+    paddingRight: 16,
+    borderRightWidth: 1,
+    borderRightColor: '#eee',
+  },
+  confidenceValue: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: '#4CAF50',
+  },
+  confidenceLabel: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 4,
+  },
+  infoCard: {
+    flex: 2,
+    paddingLeft: 16,
+  },
+  infoTag: {
+    fontSize: 12,
+    color: '#999',
+    marginBottom: 4,
+  },
+  diseaseName: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 8,
+  },
+  levelContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  levelLabel: {
+    fontSize: 14,
+    color: '#666',
+  },
+  levelValue: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  sectionCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 16,
+  },
+  symptomsList: {
+    paddingLeft: 8,
+  },
+  symptomItem: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
+  symptomBullet: {
+    color: '#4CAF50',
+    fontSize: 16,
+    marginRight: 8,
+  },
+  symptomText: {
+    fontSize: 14,
+    color: '#555',
+    lineHeight: 20,
+    flex: 1,
+  },
+  tabsContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    padding: 4,
+    marginBottom: 16,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  activeTab: {
+    backgroundColor: '#4CAF50',
+  },
+  tabText: {
+    fontSize: 13,
+    color: '#666',
+    fontWeight: '500',
+  },
+  activeTabText: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  tabContent: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 10,
+    padding: 16,
+  },
+  suggestionList: {},
+  suggestionItem: {
+    flexDirection: 'row',
+    marginBottom: 10,
+  },
+  suggestionBullet: {
+    color: '#4CAF50',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginRight: 8,
+  },
+  suggestionText: {
+    fontSize: 14,
+    color: '#555',
+    lineHeight: 22,
+    flex: 1,
+  },
+  precautionsBox: {
+    backgroundColor: '#FFF8E1',
+    borderRadius: 12,
+    padding: 20,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  precautionsTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#FF9800',
+    marginBottom: 12,
+  },
+  bottomSpacer: {
+    height: 20,
+  },
+  bottomButtonContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 16,
+    paddingBottom: 32,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
   },
 });

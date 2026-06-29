@@ -1,0 +1,2 @@
+# Alias: 与 requirements.txt 完全一致，便于按目录语义查找
+-r requirements.txt

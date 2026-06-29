@@ -3,9 +3,9 @@ spring:
     activate:
       on-profile: local
   datasource:
-    url: ${AGRI_DB_URL:jdbc:mysql://127.0.0.1:3306/agri_app?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
-    username: ${AGRI_DB_USERNAME:agriapp}
-    password: ${AGRI_DB_PASSWORD:}
+    url: ${AGRI_DB_URL:jdbc:mysql://127.0.0.1:3307/agriapp?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: agriapp
+    password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
   flyway:
     locations:
