@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useRoute, type RouteProp } from '@react-navigation/native';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, Modal, Alert, Share, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -20,7 +21,14 @@ interface HistoryRecord {
   timestamp: string;
 }
 
+type DiseaseRouteParams = {
+  showHistory?: boolean;
+};
+
+type DiseaseRouteProp = RouteProp<{ '病虫害识别': DiseaseRouteParams }, '病虫害识别'>;
+
 export default function DiseaseScreen() {
+  const route = useRoute<DiseaseRouteProp>();
   const [state, setState] = useState<ScreenState>('idle');
   const [result, setResult] = useState<DiseaseResult | null>(null);
   const [suggestion, setSuggestion] = useState<ControlSuggestion | null>(null);
@@ -30,6 +38,13 @@ export default function DiseaseScreen() {
   const [crops, setCrops] = useState<string[]>([]);
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // 处理导航参数：如果 showHistory 为 true，直接显示识别历史
+  useEffect(() => {
+    if (route.params?.showHistory) {
+      setState('history');
+    }
+  }, [route.params?.showHistory]);
 
   useEffect(() => {
     const fetchCrops = async () => {

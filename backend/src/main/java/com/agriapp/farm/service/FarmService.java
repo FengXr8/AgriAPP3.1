@@ -1,5 +1,6 @@
 package com.agriapp.farm.service;
 
+import com.agriapp.auth.util.CurrentUser;
 import com.agriapp.farm.dto.FarmDTO;
 import com.agriapp.farm.dto.PlotDTO;
 import com.agriapp.farm.repository.FarmRepository;
@@ -13,9 +14,11 @@ import java.util.UUID;
 @Profile("local")
 public class FarmService {
     private final FarmRepository farmRepository;
+    private final CurrentUser currentUser;
 
-    public FarmService(FarmRepository farmRepository) {
+    public FarmService(FarmRepository farmRepository, CurrentUser currentUser) {
         this.farmRepository = farmRepository;
+        this.currentUser = currentUser;
     }
 
     public List<FarmDTO> getFarms() {
@@ -31,7 +34,11 @@ public class FarmService {
             throw new IllegalArgumentException("Farm name is required");
         }
         if (farm.getUserId() == null || farm.getUserId().trim().isEmpty()) {
-            farm.setUserId("user_001");
+            String userId = currentUser.getUserId();
+            if (userId == null || userId.isBlank()) {
+                throw new IllegalStateException("当前用户未登录");
+            }
+            farm.setUserId(userId);
         }
         if (farm.getId() == null || farm.getId().trim().isEmpty()) {
             farm.setId("farm_" + UUID.randomUUID().toString().substring(0, 8));
@@ -61,7 +68,11 @@ public class FarmService {
             throw new IllegalArgumentException("Plot name is required");
         }
         if (plot.getUserId() == null || plot.getUserId().trim().isEmpty()) {
-            plot.setUserId("user_001");
+            String userId = currentUser.getUserId();
+            if (userId == null || userId.isBlank()) {
+                throw new IllegalStateException("当前用户未登录");
+            }
+            plot.setUserId(userId);
         }
         if (plot.getId() == null || plot.getId().trim().isEmpty()) {
             plot.setId("plot_" + UUID.randomUUID().toString().substring(0, 8));

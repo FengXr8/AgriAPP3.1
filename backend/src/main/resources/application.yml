@@ -27,3 +27,20 @@ agri:
       text-model: ${ARK_TEXT_MODEL:${DOUBAO_MODEL:}}
       vision-model: ${ARK_VISION_MODEL:}
       timeout-seconds: 30
+  auth:
+    enabled: ${AGRI_AUTH_ENABLED:false}
+    jwt:
+      secret: ${AGRI_JWT_SECRET:}
+      access-token-minutes: ${AGRI_JWT_ACCESS_TOKEN_MINUTES:120}
+      refresh-token-days: ${AGRI_JWT_REFRESH_TOKEN_DAYS:14}
+      issuer: ${AGRI_JWT_ISSUER:agriapp}
+    super-admin:
+      enabled: ${AGRI_SUPER_ADMIN_ENABLED:false}
+      phone: ${AGRI_SUPER_ADMIN_PHONE:}
+      password: ${AGRI_SUPER_ADMIN_PASSWORD:}
+      name: ${AGRI_SUPER_ADMIN_NAME:超级管理员}
+  jwt:
+    secret: ${AGRI_JWT_SECRET:agriAppDefaultSecretKey2026SecureKey}
+    access-token-expire-seconds: ${AGRI_JWT_ACCESS_EXPIRE:7200}
+    refresh-token-expire-seconds: ${AGRI_JWT_REFRESH_EXPIRE:604800}
+    issuer: agri-app

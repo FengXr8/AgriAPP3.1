@@ -1,55 +1,6 @@
 import type { RecognitionResult, RecognitionStatus, RecognitionHistoryItem, ControlSuggestion } from '../types';
 import { API_BASE_URL } from './config';
 
-// Fallback 数据，用于请求失败时使用
-const fallbackResults: RecognitionResult[] = [
-  {
-    id: 'rec_001',
-    userId: 'user_001',
-    imageUri: 'mock://fallback1',
-    status: 'completed',
-    pestName: 'Fallback-番茄晚疫病',
-    confidence: '95%',
-    dangerLevel: 'high',
-    createdAt: '2026-06-15T10:00:00Z',
-  },
-  {
-    id: 'rec_002',
-    userId: 'user_001',
-    imageUri: 'mock://fallback2',
-    status: 'completed',
-    pestName: 'Fallback-水稻稻瘟病',
-    confidence: '87%',
-    dangerLevel: 'medium',
-    createdAt: '2026-06-14T15:00:00Z',
-  },
-  {
-    id: 'rec_003',
-    userId: 'user_001',
-    imageUri: 'mock://fallback3',
-    status: 'completed',
-    pestName: 'Fallback-玉米螟虫',
-    confidence: '92%',
-    dangerLevel: 'high',
-    createdAt: '2026-06-13T09:00:00Z',
-  },
-];
-
-const fallbackSuggestion: ControlSuggestion = {
-  id: 'sug_fallback',
-  recognitionId: '',
-  pestName: '未知病害',
-  measures: ['请咨询当地农业专家', '定期观察作物生长情况', '保持良好的田间管理'],
-  medication: {
-    name: '建议咨询',
-    usage: '请咨询专家',
-    dosage: '请咨询专家',
-    notes: '请咨询专家',
-  },
-  precautions: ['注意观察病情变化', '及时隔离病株', '做好记录'],
-  createdAt: new Date().toISOString(),
-};
-
 // 后端数据转换为前端格式
 const convertResult = (item: any): RecognitionResult => {
   // 将 0.92 转换为 "92%"
@@ -96,15 +47,14 @@ export const recognitionService = {
       if (result.code === 200 && result.data) {
         return { id: result.data.id, status: result.data.status };
       }
-      console.warn('[recognitionService] unexpected response, using fallback');
-      return { id: `fallback_${Date.now()}`, status: 'completed' };
+      throw new Error(result.message || '上传图片失败');
     } catch (error) {
-      console.warn('[recognitionService] request failed, using fallback:', error);
-      return { id: `fallback_${Date.now()}`, status: 'completed' };
+      console.error('[recognitionService] request failed:', error);
+      throw error;
     }
   },
 
-  getResult: async (id: string): Promise<RecognitionResult | null> => {
+  getResult: async (id: string): Promise<RecognitionResult> => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/recognitions/${id}`, {
         method: 'GET',
@@ -114,11 +64,10 @@ export const recognitionService = {
       if (result.code === 200 && result.data) {
         return convertResult(result.data);
       }
-      console.warn('[recognitionService] unexpected response, using fallback');
-      return null;
+      throw new Error(result.message || '获取识别结果失败');
     } catch (error) {
-      console.warn('[recognitionService] request failed, using fallback:', error);
-      return null;
+      console.error('[recognitionService] request failed:', error);
+      throw error;
     }
   },
 
@@ -146,11 +95,10 @@ export const recognitionService = {
           createdAt: sug.createdAt || new Date().toISOString(),
         };
       }
-      console.warn('[recognitionService] no suggestion found, using fallback');
-      return { ...fallbackSuggestion, recognitionId };
+      throw new Error(result.message || '获取防治建议失败');
     } catch (error) {
-      console.warn('[recognitionService] request failed, using fallback:', error);
-      return { ...fallbackSuggestion, recognitionId };
+      console.error('[recognitionService] request failed:', error);
+      throw error;
     }
   },
 
@@ -165,11 +113,10 @@ export const recognitionService = {
         const converted = result.data.map(convertResult);
         return converted as RecognitionHistoryItem[];
       }
-      console.warn('[recognitionService] unexpected response, using fallback');
-      return fallbackResults as RecognitionHistoryItem[];
+      throw new Error(result.message || '获取识别历史失败');
     } catch (error) {
-      console.warn('[recognitionService] request failed, using fallback:', error);
-      return fallbackResults as RecognitionHistoryItem[];
+      console.error('[recognitionService] request failed:', error);
+      throw error;
     }
   },
 };

@@ -1,45 +1,6 @@
 import type { TaskReminder, TaskStatus } from '../types';
 import { API_BASE_URL } from './config';
 
-const mockTasks: TaskReminder[] = [
-  {
-    id: 'task_001',
-    userId: 'user_001',
-    cropId: 'crop_001',
-    cropName: '水稻',
-    title: '施肥',
-    description: '给水稻施分蘖肥，每亩复合肥20公斤',
-    reminderTime: '2026-06-16T09:00:00Z',
-    status: 'pending',
-    createdAt: '2026-06-15T10:00:00Z',
-    updatedAt: '2026-06-15T10:00:00Z',
-  },
-  {
-    id: 'task_002',
-    userId: 'user_001',
-    cropId: 'crop_002',
-    cropName: '番茄',
-    title: '病虫害防治',
-    description: '检查番茄白粉病，喷洒防治药剂',
-    reminderTime: '2026-06-16T14:00:00Z',
-    status: 'pending',
-    createdAt: '2026-06-15T10:00:00Z',
-    updatedAt: '2026-06-15T10:00:00Z',
-  },
-  {
-    id: 'task_003',
-    userId: 'user_001',
-    cropId: 'crop_003',
-    cropName: '玉米',
-    title: '浇水',
-    description: '给玉米地浇水，保持土壤湿度',
-    reminderTime: '2026-06-16T16:00:00Z',
-    status: 'pending',
-    createdAt: '2026-06-15T10:00:00Z',
-    updatedAt: '2026-06-15T10:00:00Z',
-  },
-];
-
 // 字段适配：将后端 DTO 转为前端类型
 const convertTask = (item: any): TaskReminder => {
   return {
@@ -71,15 +32,14 @@ export const taskReminderService = {
         }
         return tasks;
       }
-      console.warn('[taskReminderService] unexpected response, using fallback');
-      return mockTasks.filter(task => !userId || task.userId === userId);
+      throw new Error(result.message || '获取任务列表失败');
     } catch (error) {
-      console.warn('[taskReminderService] request failed, using fallback:', error);
-      return mockTasks.filter(task => !userId || task.userId === userId);
+      console.error('[taskReminderService] request failed:', error);
+      throw error;
     }
   },
 
-  getTaskById: async (id: string): Promise<TaskReminder | null> => {
+  getTaskById: async (id: string): Promise<TaskReminder> => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/tasks/${id}`, {
         method: 'GET',
@@ -89,15 +49,14 @@ export const taskReminderService = {
       if (result.code === 200 && result.data) {
         return convertTask(result.data);
       }
-      console.warn('[taskReminderService] task not found, using fallback');
-      return mockTasks.find(task => task.id === id) || null;
+      throw new Error(result.message || '获取任务详情失败');
     } catch (error) {
-      console.warn('[taskReminderService] request failed, using fallback:', error);
-      return mockTasks.find(task => task.id === id) || null;
+      console.error('[taskReminderService] request failed:', error);
+      throw error;
     }
   },
 
-  updateTaskStatus: async (id: string, status: TaskStatus): Promise<TaskReminder | null> => {
+  updateTaskStatus: async (id: string, status: TaskStatus): Promise<TaskReminder> => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/tasks/${id}/status`, {
         method: 'PATCH',
@@ -108,25 +67,10 @@ export const taskReminderService = {
       if (result.code === 200 && result.data) {
         return convertTask(result.data);
       }
-      console.warn('[taskReminderService] update failed, using fallback');
-      const index = mockTasks.findIndex(task => task.id === id);
-      if (index === -1) return null;
-      mockTasks[index] = {
-        ...mockTasks[index],
-        status,
-        updatedAt: new Date().toISOString(),
-      };
-      return mockTasks[index];
+      throw new Error(result.message || '更新任务状态失败');
     } catch (error) {
-      console.warn('[taskReminderService] request failed, using fallback:', error);
-      const index = mockTasks.findIndex(task => task.id === id);
-      if (index === -1) return null;
-      mockTasks[index] = {
-        ...mockTasks[index],
-        status,
-        updatedAt: new Date().toISOString(),
-      };
-      return mockTasks[index];
+      console.error('[taskReminderService] request failed:', error);
+      throw error;
     }
   },
 };

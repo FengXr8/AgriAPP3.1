@@ -3,13 +3,15 @@ package com.agriapp.user.controller;
 import com.agriapp.common.ApiResponse;
 import com.agriapp.user.dto.UserDTO;
 import com.agriapp.user.dto.UserStatsDTO;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/profile")
-public class ProfileController {
+@Profile("mock")
+public class MockProfileController {
 
     @GetMapping
     public ApiResponse<UserDTO> getProfile() {

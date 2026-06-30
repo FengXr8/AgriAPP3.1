@@ -1,5 +1,6 @@
 package com.agriapp.chat.repository;
 
+import com.agriapp.auth.util.CurrentUser;
 import com.agriapp.chat.dto.IntelligentDialogDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -15,11 +16,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class InMemoryDialogRepository implements DialogRepository {
 
     private final ConcurrentHashMap<String, IntelligentDialogDTO> dialogs = new ConcurrentHashMap<>();
+    private final CurrentUser currentUser;
 
-    public InMemoryDialogRepository() {
+    public InMemoryDialogRepository(CurrentUser currentUser) {
+        this.currentUser = currentUser;
+        initDefaultDialog();
+    }
+
+    private void initDefaultDialog() {
         IntelligentDialogDTO dialog = new IntelligentDialogDTO();
         dialog.setId("dialog_001");
-        dialog.setUserId("user_001");
+        String userId = currentUser.getUserId();
+        if (userId == null || userId.isBlank()) {
+            userId = "user_001";
+        }
+        dialog.setUserId(userId);
         dialog.setRoleType("expert");
         dialog.setScene("diagnosis");
         dialog.setTitle("Agricultural diagnosis chat");

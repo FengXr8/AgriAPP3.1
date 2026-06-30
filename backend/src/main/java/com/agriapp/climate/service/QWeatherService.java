@@ -1,4 +1,4 @@
-﻿package com.agriapp.climate.service;
+package com.agriapp.climate.service;
 
 import com.agriapp.climate.dto.CityDTO;
 import com.agriapp.climate.dto.ClimateInfoDTO;
