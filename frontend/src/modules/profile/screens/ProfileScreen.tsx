@@ -15,11 +15,12 @@ import type { User, UserStats, TaskReminder } from '../../../domain/types';
 import type { MenuGroup } from '../types/profile.types';
 import { userService, taskReminderService } from '../../../domain/services';
 import { useFocusEffect } from '@react-navigation/native';
+import { useAuth } from '../../../context/AuthContext';
 
 type TabParamList = {
   '首页': undefined;
   'AI问答': undefined;
-  '病虫害识别': undefined;
+  '病虫害识别': { showHistory?: boolean } | undefined;
   '作物管理': undefined;
   '我的': undefined;
   PrivacyPolicy: undefined;
@@ -28,6 +29,7 @@ type TabParamList = {
 
 export default function ProfileScreen() {
   const navigation = useNavigation<NavigationProp<TabParamList>>();
+  const { logout } = useAuth();
   const [userInfo, setUserInfo] = useState<User | null>(null);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [pendingTaskCount, setPendingTaskCount] = useState(0);
@@ -69,7 +71,7 @@ export default function ProfileScreen() {
       title: '个人管理',
       items: [
         { name: '我的作物', icon: 'leaf', target: '作物管理' },
-        { name: '识别历史', icon: 'scan', target: '病虫害识别', isPlaceholder: true },
+        { name: '识别历史', icon: 'scan', target: '病虫害识别', targetParams: { showHistory: true } },
         { name: '我的收藏', icon: 'heart', isPlaceholder: true },
       ],
     },
@@ -93,7 +95,12 @@ export default function ProfileScreen() {
 
   const handleMenuPress = (item: MenuGroup['items'][0]) => {
     if (item.target) {
-      navigation.navigate(item.target as keyof TabParamList);
+      // 只有"病虫害识别"需要传递 showHistory 参数，其他目标无需参数
+      if (item.target === '病虫害识别' && item.targetParams) {
+        navigation.navigate('病虫害识别', item.targetParams);
+      } else {
+        navigation.navigate(item.target as keyof TabParamList);
+      }
     } else if (item.name === '我的二维码') {
       setShowQRCode(true);
     } else {
@@ -126,7 +133,7 @@ export default function ProfileScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await userService.logout();
+              await logout();
               Alert.alert('提示', '已退出登录');
             } catch (error) {
               console.error('Logout failed:', error);

@@ -1,51 +1,6 @@
 import type { Crop, CropStatus, GrowthStage } from '../types';
 import { API_BASE_URL } from './config';
 
-const mockCrops: Crop[] = [
-  {
-    id: 'crop_001',
-    userId: 'user_001',
-    name: '水稻',
-    variety: '籼稻',
-    plantingArea: 2.5,
-    plantDate: '2026-03-15',
-    harvestDate: '2026-07-20',
-    stage: 'vegetative',
-    status: 'planting',
-    icon: '🌾',
-    createdAt: '2026-03-15T08:00:00Z',
-    updatedAt: '2026-06-16T10:00:00Z',
-  },
-  {
-    id: 'crop_002',
-    userId: 'user_001',
-    name: '番茄',
-    variety: '樱桃番茄',
-    plantingArea: 0.5,
-    plantDate: '2026-04-01',
-    harvestDate: '2026-06-30',
-    stage: 'fruiting',
-    status: 'planting',
-    icon: '🍅',
-    createdAt: '2026-04-01T08:00:00Z',
-    updatedAt: '2026-06-16T10:00:00Z',
-  },
-  {
-    id: 'crop_003',
-    userId: 'user_001',
-    name: '玉米',
-    variety: '甜玉米',
-    plantingArea: 1.2,
-    plantDate: '2026-03-20',
-    harvestDate: '2026-07-15',
-    stage: 'mature',
-    status: 'planting',
-    icon: '🌽',
-    createdAt: '2026-03-20T08:00:00Z',
-    updatedAt: '2026-06-16T10:00:00Z',
-  },
-];
-
 export interface CropCreateData {
   name: string;
   variety?: string;
@@ -80,15 +35,14 @@ export const cropService = {
       if (result.code === 200 && Array.isArray(result.data)) {
         return result.data as Crop[];
       }
-      console.warn('[cropService] unexpected response, using fallback');
-      return mockCrops;
+      throw new Error(result.message || '获取作物列表失败');
     } catch (error) {
-      console.warn('[cropService] request failed, using fallback:', error);
-      return mockCrops;
+      console.error('[cropService] request failed:', error);
+      throw error;
     }
   },
 
-  getCropById: async (id: string): Promise<Crop | null> => {
+  getCropById: async (id: string): Promise<Crop> => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/crops/${id}`, {
         method: 'GET',
@@ -98,11 +52,10 @@ export const cropService = {
       if (result.code === 200 && result.data) {
         return result.data as Crop;
       }
-      console.warn('[cropService] unexpected response, using fallback');
-      return mockCrops.find(crop => crop.id === id) || null;
+      throw new Error(result.message || '获取作物详情失败');
     } catch (error) {
-      console.warn('[cropService] request failed, using fallback:', error);
-      return mockCrops.find(crop => crop.id === id) || null;
+      console.error('[cropService] request failed:', error);
+      throw error;
     }
   },
 
@@ -117,43 +70,14 @@ export const cropService = {
       if (result.code === 200 && result.data) {
         return result.data as Crop;
       }
-      console.warn('[cropService] unexpected response, using mock');
-      const newCrop: Crop = {
-        id: `crop_${Date.now()}`,
-        userId: 'user_001',
-        name: data.name,
-        variety: data.variety ?? '',
-        plantingArea: data.plantingArea ?? 0,
-        plantDate: data.plantDate,
-        harvestDate: data.harvestDate,
-        stage: data.stage,
-        status: data.status ?? 'planting',
-        icon: data.icon ?? '🌱',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      return newCrop;
+      throw new Error(result.message || '添加作物失败');
     } catch (error) {
-      console.warn('[cropService] request failed, using mock:', error);
-      const newCrop: Crop = {
-        id: `crop_${Date.now()}`,
-        userId: 'user_001',
-        name: data.name,
-        variety: data.variety ?? '',
-        plantingArea: data.plantingArea ?? 0,
-        plantDate: data.plantDate,
-        harvestDate: data.harvestDate,
-        stage: data.stage,
-        status: data.status ?? 'planting',
-        icon: data.icon ?? '🌱',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      return newCrop;
+      console.error('[cropService] request failed:', error);
+      throw error;
     }
   },
 
-  updateCrop: async (id: string, data: CropUpdateData): Promise<Crop | null> => {
+  updateCrop: async (id: string, data: CropUpdateData): Promise<Crop> => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/crops/${id}`, {
         method: 'PUT',
@@ -164,15 +88,14 @@ export const cropService = {
       if (result.code === 200 && result.data) {
         return result.data as Crop;
       }
-      console.warn('[cropService] unexpected response, using fallback');
-      return mockCrops.find(crop => crop.id === id) || null;
+      throw new Error(result.message || '更新作物失败');
     } catch (error) {
-      console.warn('[cropService] request failed, using fallback:', error);
-      return mockCrops.find(crop => crop.id === id) || null;
+      console.error('[cropService] request failed:', error);
+      throw error;
     }
   },
 
-  deleteCrop: async (id: string): Promise<boolean> => {
+  deleteCrop: async (id: string): Promise<void> => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/crops/${id}`, {
         method: 'DELETE',
@@ -180,13 +103,12 @@ export const cropService = {
       });
       const result = await response.json();
       if (result.code === 200) {
-        return true;
+        return;
       }
-      console.warn('[cropService] unexpected response, using fallback');
-      return false;
+      throw new Error(result.message || '删除作物失败');
     } catch (error) {
-      console.warn('[cropService] request failed, using fallback:', error);
-      return false;
+      console.error('[cropService] request failed:', error);
+      throw error;
     }
   },
 };

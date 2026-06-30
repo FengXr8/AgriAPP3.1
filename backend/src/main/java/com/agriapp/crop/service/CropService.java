@@ -1,5 +1,6 @@
 package com.agriapp.crop.service;
 
+import com.agriapp.auth.util.CurrentUser;
 import com.agriapp.crop.dto.CropDTO;
 import com.agriapp.crop.repository.CropRepository;
 import org.springframework.context.annotation.Profile;
@@ -13,9 +14,11 @@ import java.util.UUID;
 public class CropService {
 
     private final CropRepository cropRepository;
+    private final CurrentUser currentUser;
 
-    public CropService(CropRepository cropRepository) {
+    public CropService(CropRepository cropRepository, CurrentUser currentUser) {
         this.cropRepository = cropRepository;
+        this.currentUser = currentUser;
     }
 
     public List<CropDTO> getAllCrops() {
@@ -41,7 +44,11 @@ public class CropService {
 
         // 设置默认值
         if (cropDTO.getUserId() == null) {
-            cropDTO.setUserId("user_001");
+            String userId = currentUser.getUserId();
+            if (userId == null || userId.isBlank()) {
+                throw new IllegalStateException("当前用户未登录");
+            }
+            cropDTO.setUserId(userId);
         }
         if (cropDTO.getFarmId() == null) {
             cropDTO.setFarmId("farm_001");
@@ -95,7 +102,11 @@ public class CropService {
         
         // null 保护
         if (cropDTO.getUserId() == null) {
-            cropDTO.setUserId("user_001");
+            String userId = currentUser.getUserId();
+            if (userId == null || userId.isBlank()) {
+                throw new IllegalStateException("当前用户未登录");
+            }
+            cropDTO.setUserId(userId);
         }
         if (cropDTO.getFarmId() == null) {
             cropDTO.setFarmId("farm_001");

@@ -1,42 +1,6 @@
 import type { PlantingLog, LogType } from '../types';
 import { API_BASE_URL } from './config';
 
-const mockLogs: PlantingLog[] = [
-  {
-    id: 'log_001',
-    userId: 'user_001',
-    cropId: 'crop_001',
-    cropName: 'Fallback-水稻',
-    logType: 'farming',
-    recordDate: 'Fallback-date',
-    content: 'Fallback-本地农事记录',
-    images: [],
-    createdAt: '2026-06-16T09:00:00Z',
-  },
-  {
-    id: 'log_002',
-    userId: 'user_001',
-    cropId: 'crop_002',
-    cropName: 'Fallback-番茄',
-    logType: 'disease',
-    recordDate: 'Fallback-date',
-    content: 'Fallback-本地记录',
-    images: [],
-    createdAt: '2026-06-15T14:00:00Z',
-  },
-  {
-    id: 'log_003',
-    userId: 'user_001',
-    cropId: 'crop_001',
-    cropName: 'Fallback-水稻',
-    logType: 'growth',
-    recordDate: 'Fallback-date',
-    content: 'Fallback-本地记录',
-    images: [],
-    createdAt: '2026-06-14T10:00:00Z',
-  },
-];
-
 export interface PlantingLogCreateData {
   cropId: string;
   cropName: string;
@@ -94,11 +58,10 @@ export const plantingLogService = {
         const logs = result.data.map(convertLog);
         return logs;
       }
-      console.warn('[plantingLogService] unexpected response, using fallback');
-      return mockLogs;
+      throw new Error(result.message || '获取种植日志失败');
     } catch (error) {
-      console.warn('[plantingLogService] request failed, using fallback:', error);
-      return mockLogs;
+      console.error('[plantingLogService] request failed:', error);
+      throw error;
     }
   },
 
@@ -113,23 +76,10 @@ export const plantingLogService = {
       if (result.code === 200 && result.data) {
         return convertLog(result.data);
       }
-      console.warn('[plantingLogService] unexpected response, creating local mock');
-      const newLog: PlantingLog = {
-        id: `log_${Date.now()}`,
-        userId: 'user_001',
-        ...data,
-        createdAt: new Date().toISOString(),
-      };
-      return newLog;
+      throw new Error(result.message || '添加种植日志失败');
     } catch (error) {
-      console.warn('[plantingLogService] request failed, creating local mock:', error);
-      const newLog: PlantingLog = {
-        id: `log_${Date.now()}`,
-        userId: 'user_001',
-        ...data,
-        createdAt: new Date().toISOString(),
-      };
-      return newLog;
+      console.error('[plantingLogService] request failed:', error);
+      throw error;
     }
   },
 
@@ -144,15 +94,14 @@ export const plantingLogService = {
       if (result.code === 200 && result.data) {
         return convertLog(result.data);
       }
-      console.error('[plantingLogService] update failed:', result);
-      throw new Error(result.message || 'Update failed');
+      throw new Error(result.message || '更新种植日志失败');
     } catch (error) {
       console.error('[plantingLogService] request failed:', error);
       throw error;
     }
   },
 
-  deleteLog: async (id: string): Promise<boolean> => {
+  deleteLog: async (id: string): Promise<void> => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/planting-logs/${id}`, {
         method: 'DELETE',
@@ -160,13 +109,12 @@ export const plantingLogService = {
       });
       const result = await response.json();
       if (result.code === 200) {
-        return true;
+        return;
       }
-      console.error('[plantingLogService] delete failed:', result);
-      return false;
+      throw new Error(result.message || '删除种植日志失败');
     } catch (error) {
-      console.error('[plantingLogService] delete request failed:', error);
-      return false;
+      console.error('[plantingLogService] request failed:', error);
+      throw error;
     }
   },
 };

@@ -32,3 +32,15 @@ agri:
     mock-fallback: ${AGRI_RECOGNITION_MOCK_FALLBACK:true}
     base-url: ${AGRI_RECOGNITION_URL:http://localhost:8000}
     timeout-seconds: 60
+  auth:
+    enabled: ${AGRI_AUTH_ENABLED:false}
+    jwt:
+      secret: ${AGRI_JWT_SECRET:agriAppDefaultSecretKey2026SecureKey}
+      access-token-expire-seconds: ${AGRI_JWT_ACCESS_EXPIRE:7200}
+      refresh-token-expire-seconds: ${AGRI_JWT_REFRESH_EXPIRE:604800}
+      issuer: agri-app
+    super-admin:
+      enabled: ${AGRI_SUPER_ADMIN_ENABLED:false}
+      phone: ${AGRI_SUPER_ADMIN_PHONE:}
+      password: ${AGRI_SUPER_ADMIN_PASSWORD:}
+      name: ${AGRI_SUPER_ADMIN_NAME:超级管理员}

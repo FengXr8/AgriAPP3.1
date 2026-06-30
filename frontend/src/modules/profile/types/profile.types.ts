@@ -3,6 +3,7 @@ export interface MenuItem {
   name: string;
   icon: string;
   target?: string;
+  targetParams?: { showHistory?: boolean };
   isPlaceholder?: boolean;
   badge?: string;
 }

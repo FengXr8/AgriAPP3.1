@@ -314,16 +314,14 @@ export default function CropScreen() {
 
   const handleDeleteLog = async (logId: string) => {
     try {
-      const success = await plantingLogService.deleteLog(logId);
-      if (success && selectedCrop) {
+      await plantingLogService.deleteLog(logId);
+      if (selectedCrop) {
         const logs = await plantingLogService.getLogsByCrop(selectedCrop.id);
         const filteredLogs = logs
           .filter((log) => log.cropId === selectedCrop.id)
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         setCropLogs(filteredLogs);
         Alert.alert('成功', '记录已删除');
-      } else {
-        Alert.alert('删除失败', '请稍后重试');
       }
     } catch (error) {
       console.error('[CropScreen] Failed to delete log:', error);

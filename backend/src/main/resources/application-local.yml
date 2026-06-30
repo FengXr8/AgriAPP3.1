@@ -12,6 +12,10 @@ spring:
       - classpath:db/migration
       - classpath:db/seed/local
 
+agri:
+  auth:
+    enabled: true
+
 qweather:
   api-key: 669fc3a96ff74c9999059fe7df4125cb
   api-host: n23aapbhhp.re.qweatherapi.com

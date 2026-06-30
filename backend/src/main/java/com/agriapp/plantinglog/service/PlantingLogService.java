@@ -1,5 +1,6 @@
 package com.agriapp.plantinglog.service;
 
+import com.agriapp.auth.util.CurrentUser;
 import com.agriapp.plantinglog.dto.PlantingLogDTO;
 import com.agriapp.plantinglog.repository.PlantingLogRepository;
 import org.springframework.context.annotation.Profile;
@@ -16,12 +17,14 @@ import java.util.UUID;
 public class PlantingLogService {
 
     private final PlantingLogRepository plantingLogRepository;
+    private final CurrentUser currentUser;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DATETIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'");
 
-    public PlantingLogService(PlantingLogRepository plantingLogRepository) {
+    public PlantingLogService(PlantingLogRepository plantingLogRepository, CurrentUser currentUser) {
         this.plantingLogRepository = plantingLogRepository;
+        this.currentUser = currentUser;
     }
 
     public List<PlantingLogDTO> getLogsByCrop(String cropId) {
@@ -46,7 +49,11 @@ public class PlantingLogService {
 
         // 设置默认值
         if (logDTO.getUserId() == null || logDTO.getUserId().trim().isEmpty()) {
-            logDTO.setUserId("user_001");
+            String userId = currentUser.getUserId();
+            if (userId == null || userId.isBlank()) {
+                throw new IllegalStateException("当前用户未登录");
+            }
+            logDTO.setUserId(userId);
         }
         if (logDTO.getLogType() == null || logDTO.getLogType().trim().isEmpty()) {
             logDTO.setLogType("growth");

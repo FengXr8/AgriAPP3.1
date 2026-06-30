@@ -2,60 +2,6 @@ import type { ClimateInfo, FarmingSuggestion, WeatherAlert } from '../types';
 import { API_BASE_URL } from './config';
 import { getSolarTermInfo } from './solar-term.service';
 
-const createMockClimateInfo = (): ClimateInfo => {
-  const solarTermInfo = getSolarTermInfo();
-  const today = new Date();
-  const forecast = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() + index);
-    return {
-      date: `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
-      weatherType: (index % 3 === 0 ? 'cloudy' : index % 3 === 1 ? 'sunny' : 'rainy') as ClimateInfo['weatherType'],
-      tempMin: [22, 23, 21, 24, 25, 23, 22][index],
-      tempMax: [28, 30, 26, 31, 32, 29, 28][index],
-      windDirection: '东南风',
-    };
-  });
-
-  return {
-  id: 'climate_001',
-  location: {
-    longitude: 118.9074,
-    latitude: 31.9544,
-    address: '江苏省南京市江宁区',
-    city: '南京市',
-  },
-  date: '2026-06-16',
-  temperature: 28,
-  humidity: 65,
-  wind: '东南风',
-  weatherType: 'cloudy',
-  airQuality: '良',
-  solarTerm: solarTermInfo.currentTerm.name,
-  createdAt: '2026-06-16T06:00:00Z',
-  province: '江苏省',
-  district: '江宁区',
-  aqi: 42,
-  aqiLevel: '优',
-  rainfall: 0.0,
-  windSpeed: 12,
-  windDirection: '东南风',
-  updateTime: '2026-06-17T10:00:00',
-  forecast,
-  solarTermInfo,
-  };
-};
-
-const mockFarmingSuggestions: FarmingSuggestion[] = [
-  {
-    id: 'fs_001',
-    climateInfoId: 'climate_001',
-    content: 'Fallback：今日天气晴朗，适合进行田间管理。建议：1. 及时浇水，保持土壤湿润；2. 检查作物病虫害情况；3. 根据作物生长阶段进行施肥。',
-    cropTypes: ['水稻', '玉米', '蔬菜'],
-    createdAt: '2026-06-16T06:00:00Z',
-  },
-];
-
 const mapClimateData = (data: any): ClimateInfo => {
   const solarTermInfo = getSolarTermInfo();
   return {
@@ -116,6 +62,7 @@ export const climateService = {
         if (result.code === 200 && result.data) {
           return mapClimateData(result.data);
         }
+        throw new Error(result.message || '获取天气信息失败');
       }
 
       const queryString = params.toString();
@@ -125,13 +72,14 @@ export const climateService = {
         headers: { 'Content-Type': 'application/json' },
       });
       const result = await response.json();
-      
+
       if (result.code === 200 && result.data) {
         return mapClimateData(result.data);
       }
-      return createMockClimateInfo();
+      throw new Error(result.message || '获取天气信息失败');
     } catch (error) {
-      return createMockClimateInfo();
+      console.error('[climateService] request failed:', error);
+      throw error;
     }
   },
 
@@ -150,10 +98,10 @@ export const climateService = {
       if (result.code === 200 && Array.isArray(result.data)) {
         return result.data;
       }
-      return [];
+      throw new Error(result.message || '获取天气预警失败');
     } catch (error) {
-      console.warn('[climateService] alerts request failed:', error);
-      return [];
+      console.error('[climateService] request failed:', error);
+      throw error;
     }
   },
 
@@ -171,33 +119,32 @@ export const climateService = {
       });
       const result = await response.json();
       if (result.code === 200 && result.data) {
-  const rawAdviceList = Array.isArray(result.data)
-    ? result.data
-    : [result.data];
+        const rawAdviceList = Array.isArray(result.data)
+          ? result.data
+          : [result.data];
 
-  return rawAdviceList.map((item: any): FarmingSuggestion => {
-    const content =
-      item.content ??
-      [
-        item.overallAdvice,
-        item.weatherAlert,
-        ...(Array.isArray(item.farmingActivities) ? item.farmingActivities : []),
-        ...(Array.isArray(item.warnings) ? item.warnings : []),
-      ]
-        .filter(Boolean)
-        .join('\n');
+        return rawAdviceList.map((item: any): FarmingSuggestion => {
+          const content =
+            item.content ??
+            [
+              item.overallAdvice,
+              item.weatherAlert,
+              ...(Array.isArray(item.farmingActivities) ? item.farmingActivities : []),
+              ...(Array.isArray(item.warnings) ? item.warnings : []),
+            ]
+              .filter(Boolean)
+              .join('\n');
 
-    return {
-      ...item,
-      content,
-    } as FarmingSuggestion;
-  });
-}
-      console.warn('[climateService] unexpected response, using fallback');
-      return mockFarmingSuggestions;
+          return {
+            ...item,
+            content,
+          } as FarmingSuggestion;
+        });
+      }
+      throw new Error(result.message || '获取农事建议失败');
     } catch (error) {
-      console.warn('[climateService] request failed, using fallback:', error);
-      return mockFarmingSuggestions;
+      console.error('[climateService] request failed:', error);
+      throw error;
     }
   },
 
@@ -219,10 +166,10 @@ export const climateService = {
           latitude: Number(item.latitude),
         }));
       }
-      return [];
+      throw new Error(result.message || '城市搜索失败');
     } catch (error) {
-      console.warn('[climateService] city search failed:', error);
-      return [];
+      console.error('[climateService] request failed:', error);
+      throw error;
     }
   },
 };

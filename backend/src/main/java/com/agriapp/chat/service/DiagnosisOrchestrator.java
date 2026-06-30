@@ -1,5 +1,6 @@
 package com.agriapp.chat.service;
 
+import com.agriapp.auth.util.CurrentUser;
 import com.agriapp.chat.config.AiChatProperties;
 import com.agriapp.chat.dto.AiStructuredAnswerDTO;
 import com.agriapp.chat.dto.ChatMessageRequest;
@@ -33,26 +34,33 @@ public class DiagnosisOrchestrator {
     private final ChatProvider chatProvider;
     private final ResponseGuard responseGuard;
     private final AiChatProperties properties;
+    private final CurrentUser currentUser;
 
     public DiagnosisOrchestrator(
             DialogRepository dialogRepository,
             MessageRepository messageRepository,
             ChatProvider chatProvider,
             ResponseGuard responseGuard,
-            AiChatProperties properties
+            AiChatProperties properties,
+            CurrentUser currentUser
     ) {
         this.dialogRepository = dialogRepository;
         this.messageRepository = messageRepository;
         this.chatProvider = chatProvider;
         this.responseGuard = responseGuard;
         this.properties = properties;
+        this.currentUser = currentUser;
     }
 
     public IntelligentDialogDTO createDialog(String roleType) {
         String timestamp = now();
         IntelligentDialogDTO dialog = new IntelligentDialogDTO();
         dialog.setId(nextDialogId());
-        dialog.setUserId("user_001");
+        String userId = currentUser.getUserId();
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalStateException("当前用户未登录");
+        }
+        dialog.setUserId(userId);
         dialog.setRoleType(roleType == null || roleType.isBlank() ? "expert" : roleType);
         dialog.setScene(SCENE_DIAGNOSIS);
         dialog.setTitle("Agricultural diagnosis chat");
