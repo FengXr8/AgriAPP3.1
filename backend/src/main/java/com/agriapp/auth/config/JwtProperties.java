@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
  */
 @Data
 @Component
-@ConfigurationProperties(prefix = "agri.jwt")
+@ConfigurationProperties(prefix = "agri.auth.jwt")
 public class JwtProperties {
 
     /**

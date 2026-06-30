@@ -1,4 +1,4 @@
-USE agriapp;
+-- 直接创建表，不需要 USE
 
 -- 1. 识别结果表
 CREATE TABLE IF NOT EXISTS agri_recognition_result (

@@ -3,7 +3,7 @@ spring:
     activate:
       on-profile: local
   datasource:
-    url: ${AGRI_DB_URL:jdbc:mysql://127.0.0.1:3307/agriapp?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    url: ${AGRI_DB_URL:jdbc:mysql://127.0.0.1:3306/agri_app?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
     username: agriapp
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -11,10 +11,13 @@ spring:
     locations:
       - classpath:db/migration
       - classpath:db/seed/local
+    out-of-order: true
 
 agri:
   auth:
     enabled: true
+    jwt:
+      secret: agriAppDefaultSecretKey2026SecureKeyLength32Plus
 
 qweather:
   api-key: 669fc3a96ff74c9999059fe7df4125cb

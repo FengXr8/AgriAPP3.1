@@ -35,7 +35,7 @@ agri:
   auth:
     enabled: ${AGRI_AUTH_ENABLED:false}
     jwt:
-      secret: ${AGRI_JWT_SECRET:agriAppDefaultSecretKey2026SecureKey}
+      secret: ${AGRI_JWT_SECRET:agriAppDefaultSecretKey2026SecureKeyLength32Plus}
       access-token-expire-seconds: ${AGRI_JWT_ACCESS_EXPIRE:7200}
       refresh-token-expire-seconds: ${AGRI_JWT_REFRESH_EXPIRE:604800}
       issuer: agri-app

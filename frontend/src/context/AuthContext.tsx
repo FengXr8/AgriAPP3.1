@@ -31,16 +31,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const loadAuthState = async () => {
       try {
-        const savedToken = await storageService.getItem(TOKEN_KEY);
-        const savedUser = await storageService.getItem(USER_KEY);
-
-        if (savedToken && savedUser) {
-          setToken(savedToken);
-          setUser(JSON.parse(savedUser));
-          apiClient.setToken(savedToken);
-        }
+        await storageService.removeItem(TOKEN_KEY);
+        await storageService.removeItem(REFRESH_TOKEN_KEY);
+        await storageService.removeItem(USER_KEY);
       } catch (error) {
-        console.error('Failed to load auth state:', error);
+        console.error('Failed to clear auth state:', error);
       } finally {
         setIsLoading(false);
       }
