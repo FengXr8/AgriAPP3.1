@@ -1,5 +1,5 @@
 import type { ClimateInfo, FarmingSuggestion, WeatherAlert } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 import { getSolarTermInfo } from './solar-term.service';
 
 const mapClimateData = (data: any): ClimateInfo => {
@@ -51,14 +51,8 @@ export const climateService = {
       if (typeof location?.latitude === 'number') params.append('latitude', String(location.latitude));
       if (location?.farmId) params.append('farmId', location.farmId);
 
-      // 如果有 farmId，优先使用 weather-by-farm 接口
       if (location?.farmId) {
-        const url = `${API_BASE_URL}/api/climate/weather-by-farm?farmId=${location.farmId}`;
-        const response = await fetch(url, {
-          method: 'GET',
-          headers: { 'Content-Type': 'application/json' },
-        });
-        const result = await response.json();
+        const result = await apiClient.get<any>(`/api/climate/weather-by-farm?farmId=${location.farmId}`);
         if (result.code === 200 && result.data) {
           return mapClimateData(result.data);
         }
@@ -66,12 +60,7 @@ export const climateService = {
       }
 
       const queryString = params.toString();
-      const url = `${API_BASE_URL}/api/climate/current${queryString ? `?${queryString}` : ''}`;
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any>(`/api/climate/current${queryString ? `?${queryString}` : ''}`);
 
       if (result.code === 200 && result.data) {
         return mapClimateData(result.data);
@@ -90,11 +79,7 @@ export const climateService = {
       if (typeof location?.latitude === 'number') params.append('latitude', String(location.latitude));
       if (location?.farmId) params.append('farmId', location.farmId);
       const queryString = params.toString();
-      const response = await fetch(`${API_BASE_URL}/api/climate/alerts${queryString ? `?${queryString}` : ''}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any>(`/api/climate/alerts${queryString ? `?${queryString}` : ''}`);
       if (result.code === 200 && Array.isArray(result.data)) {
         return result.data;
       }
@@ -112,12 +97,7 @@ export const climateService = {
       if (location?.farmId) params.append('farmId', location.farmId);
       if (cropType) params.append('cropType', cropType);
       const queryString = params.toString();
-      const url = `${API_BASE_URL}/api/climate/farming-advice${queryString ? `?${queryString}` : ''}`;
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any>(`/api/climate/farming-advice${queryString ? `?${queryString}` : ''}`);
       if (result.code === 200 && result.data) {
         const rawAdviceList = Array.isArray(result.data)
           ? result.data
@@ -150,11 +130,7 @@ export const climateService = {
 
   searchCities: async (query: string): Promise<Array<{ id: string; name: string; province: string; city: string; district: string; longitude: number; latitude: number }>> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/climate/city/search?query=${encodeURIComponent(query)}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any>(`/api/climate/city/search?query=${encodeURIComponent(query)}`);
       if (result.code === 200 && Array.isArray(result.data)) {
         return result.data.map((item: any) => ({
           id: item.id,

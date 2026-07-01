@@ -1,14 +1,10 @@
 import type { Farm, FieldPlot } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 
 export const farmService = {
   getFarms: async (): Promise<Farm[]> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/farms`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<Farm[]>('/api/farms');
       if (result.code === 200 && Array.isArray(result.data)) {
         return result.data;
       }
@@ -21,12 +17,7 @@ export const farmService = {
 
   createFarm: async (data: Partial<Farm> & { name: string }): Promise<Farm> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/farms`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
+      const result = await apiClient.post<Farm>('/api/farms', data);
       if (result.code === 200 && result.data) {
         return result.data;
       }
@@ -39,11 +30,7 @@ export const farmService = {
 
   getPlots: async (farmId: string): Promise<FieldPlot[]> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/farms/${farmId}/plots`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<FieldPlot[]>(`/api/farms/${farmId}/plots`);
       if (result.code === 200 && Array.isArray(result.data)) {
         return result.data;
       }
@@ -56,12 +43,7 @@ export const farmService = {
 
   createPlot: async (farmId: string, data: Partial<FieldPlot> & { name: string }): Promise<FieldPlot> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/farms/${farmId}/plots`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
+      const result = await apiClient.post<FieldPlot>(`/api/farms/${farmId}/plots`, data);
       if (result.code === 200 && result.data) {
         return result.data;
       }

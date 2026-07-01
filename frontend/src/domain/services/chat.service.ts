@@ -7,7 +7,7 @@ import type {
   MessageType,
   SendMessageParams,
 } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 
 export class ChatServiceError extends Error {
   errorCode: string;
@@ -41,32 +41,6 @@ const convertDialog = (item: any): IntelligentDialog => ({
   createdAt: item.createdAt,
 });
 
-const readApiResponse = async (response: Response) => {
-  let result: any;
-  try {
-    result = await response.json();
-  } catch {
-    throw new ChatServiceError('CHAT_INVALID_RESPONSE', '服务返回格式异常');
-  }
-  if (!response.ok) {
-    throw new ChatServiceError(result?.message || 'CHAT_HTTP_ERROR', '服务请求失败');
-  }
-  if (result.code !== 200 || !result.data) {
-    throw new ChatServiceError(result.message || 'CHAT_REQUEST_FAILED', 'AI 问答请求失败');
-  }
-  return result.data;
-};
-
-const toMultipartFile = (image: ChatImageAsset, index: number) => {
-  const name = image.fileName || `diagnosis_${index + 1}.jpg`;
-  const type = image.mimeType || 'image/jpeg';
-  return {
-    uri: image.uri,
-    name,
-    type,
-  } as any;
-};
-
 const validateImages = (images: ChatImageAsset[] = []) => {
   if (images.length > 3) {
     throw new ChatServiceError('AI_IMAGE_TOO_MANY', '最多选择 3 张图片');
@@ -86,14 +60,23 @@ const validateImages = (images: ChatImageAsset[] = []) => {
   });
 };
 
+const toMultipartFile = (image: ChatImageAsset, index: number) => {
+  const name = image.fileName || `diagnosis_${index + 1}.jpg`;
+  const type = image.mimeType || 'image/jpeg';
+  return {
+    uri: image.uri,
+    name,
+    type,
+  } as any;
+};
+
 export const chatService = {
   createDialog: async (roleType?: DialogRole): Promise<IntelligentDialog> => {
-    const response = await fetch(`${API_BASE_URL}/api/chat/dialogs`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ roleType }),
-    });
-    return convertDialog(await readApiResponse(response));
+    const result = await apiClient.post<any>('/api/chat/dialogs', { roleType });
+    if (result.code === 200 && result.data) {
+      return convertDialog(result.data);
+    }
+    throw new ChatServiceError(result.message || 'CHAT_REQUEST_FAILED', '创建对话失败');
   },
 
   sendMessage: async (dialogId: string, params: SendMessageParams): Promise<DialogMessage> => {
@@ -102,19 +85,18 @@ export const chatService = {
       return chatService.sendMultimodalMessage(dialogId, params);
     }
 
-    const response = await fetch(`${API_BASE_URL}/api/chat/messages`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        dialogId,
-        content: params.content,
-        type: params.type || 'text',
-        clientRequestId: params.clientRequestId,
-        context: params.context,
-        recognitionSnapshot: params.recognitionSnapshot,
-      }),
+    const result = await apiClient.post<any>('/api/chat/messages', {
+      dialogId,
+      content: params.content,
+      type: params.type || 'text',
+      clientRequestId: params.clientRequestId,
+      context: params.context,
+      recognitionSnapshot: params.recognitionSnapshot,
     });
-    return convertMessage(await readApiResponse(response));
+    if (result.code === 200 && result.data) {
+      return convertMessage(result.data);
+    }
+    throw new ChatServiceError(result.message || 'CHAT_REQUEST_FAILED', '发送消息失败');
   },
 
   sendMultimodalMessage: async (dialogId: string, params: SendMessageParams): Promise<DialogMessage> => {
@@ -134,23 +116,23 @@ export const chatService = {
       formData.append('images', toMultipartFile(image, index));
     });
 
-    const response = await fetch(`${API_BASE_URL}/api/chat/messages/multimodal`, {
+    const result = await apiClient.request<any>('/api/chat/messages/multimodal', {
       method: 'POST',
-      body: formData,
+      body: formData as any,
+      headers: {},
     });
-    return convertMessage(await readApiResponse(response));
+    if (result.code === 200 && result.data) {
+      return convertMessage(result.data);
+    }
+    throw new ChatServiceError(result.message || 'CHAT_REQUEST_FAILED', '发送图片消息失败');
   },
 
   getHistory: async (dialogId: string): Promise<DialogMessage[]> => {
-    const response = await fetch(`${API_BASE_URL}/api/chat/dialogs/${dialogId}/messages`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    const data = await readApiResponse(response);
-    if (!Array.isArray(data)) {
-      throw new ChatServiceError('CHAT_INVALID_RESPONSE', '历史消息格式异常');
+    const result = await apiClient.get<any[]>(`/api/chat/dialogs/${dialogId}/messages`);
+    if (result.code === 200 && Array.isArray(result.data)) {
+      return result.data.map(convertMessage);
     }
-    return data.map(convertMessage);
+    throw new ChatServiceError('CHAT_INVALID_RESPONSE', '历史消息格式异常');
   },
 
   getDefaultMessages: async (): Promise<DialogMessage[]> => chatService.getHistory('dialog_001'),

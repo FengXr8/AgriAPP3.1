@@ -1,7 +1,6 @@
 import type { TaskReminder, TaskStatus } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 
-// 字段适配：将后端 DTO 转为前端类型
 const convertTask = (item: any): TaskReminder => {
   return {
     id: item.id,
@@ -20,11 +19,7 @@ const convertTask = (item: any): TaskReminder => {
 export const taskReminderService = {
   getTasks: async (userId?: string): Promise<TaskReminder[]> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/tasks`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any[]>('/api/tasks');
       if (result.code === 200 && Array.isArray(result.data)) {
         const tasks: TaskReminder[] = (result.data as unknown[]).map(convertTask);
         if (userId) {
@@ -41,11 +36,7 @@ export const taskReminderService = {
 
   getTaskById: async (id: string): Promise<TaskReminder> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/tasks/${id}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any>(`/api/tasks/${id}`);
       if (result.code === 200 && result.data) {
         return convertTask(result.data);
       }
@@ -58,12 +49,8 @@ export const taskReminderService = {
 
   updateTaskStatus: async (id: string, status: TaskStatus): Promise<TaskReminder> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/tasks/${id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-      const result = await response.json();
+      // 后端期望 status 作为 query parameter，不是 JSON body
+      const result = await apiClient.request<any>(`/api/tasks/${id}/status?status=${status}`, { method: 'PATCH' as any });
       if (result.code === 200 && result.data) {
         return convertTask(result.data);
       }

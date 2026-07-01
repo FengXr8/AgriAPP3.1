@@ -1,5 +1,5 @@
 import type { Crop, CropStatus, GrowthStage } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 
 export interface CropCreateData {
   name: string;
@@ -24,14 +24,8 @@ export interface CropUpdateData {
 
 export const cropService = {
   getCrops: async (userId?: string): Promise<Crop[]> => {
-    const timestamp = Date.now();
     try {
-      const response = await fetch(`${API_BASE_URL}/api/crops?_t=${timestamp}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-        cache: 'no-cache',
-      });
-      const result = await response.json();
+      const result = await apiClient.get<Crop[]>('/api/crops');
       if (result.code === 200 && Array.isArray(result.data)) {
         return result.data as Crop[];
       }
@@ -44,11 +38,7 @@ export const cropService = {
 
   getCropById: async (id: string): Promise<Crop> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/crops/${id}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<Crop>(`/api/crops/${id}`);
       if (result.code === 200 && result.data) {
         return result.data as Crop;
       }
@@ -61,12 +51,7 @@ export const cropService = {
 
   addCrop: async (data: CropCreateData): Promise<Crop> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/crops`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
+      const result = await apiClient.post<Crop>('/api/crops', data);
       if (result.code === 200 && result.data) {
         return result.data as Crop;
       }
@@ -79,12 +64,7 @@ export const cropService = {
 
   updateCrop: async (id: string, data: CropUpdateData): Promise<Crop> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/crops/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
+      const result = await apiClient.put<Crop>(`/api/crops/${id}`, data);
       if (result.code === 200 && result.data) {
         return result.data as Crop;
       }
@@ -97,11 +77,7 @@ export const cropService = {
 
   deleteCrop: async (id: string): Promise<void> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/crops/${id}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.delete<void>(`/api/crops/${id}`);
       if (result.code === 200) {
         return;
       }

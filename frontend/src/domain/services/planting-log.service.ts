@@ -1,5 +1,5 @@
 import type { PlantingLog, LogType } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 
 export interface PlantingLogCreateData {
   cropId: string;
@@ -49,11 +49,7 @@ const convertLog = (item: any): PlantingLog => {
 export const plantingLogService = {
   getLogsByCrop: async (cropId: string): Promise<PlantingLog[]> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/planting-logs/crop/${cropId}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any[]>(`/api/planting-logs/crop/${cropId}`);
       if (result.code === 200 && Array.isArray(result.data)) {
         const logs = result.data.map(convertLog);
         return logs;
@@ -67,12 +63,7 @@ export const plantingLogService = {
 
   addLog: async (data: PlantingLogCreateData): Promise<PlantingLog> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/planting-logs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
+      const result = await apiClient.post<any>('/api/planting-logs', data);
       if (result.code === 200 && result.data) {
         return convertLog(result.data);
       }
@@ -85,12 +76,7 @@ export const plantingLogService = {
 
   updateLog: async (id: string, data: PlantingLogUpdateData): Promise<PlantingLog> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/planting-logs/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
+      const result = await apiClient.put<any>(`/api/planting-logs/${id}`, data);
       if (result.code === 200 && result.data) {
         return convertLog(result.data);
       }
@@ -103,11 +89,7 @@ export const plantingLogService = {
 
   deleteLog: async (id: string): Promise<void> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/planting-logs/${id}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.delete<void>(`/api/planting-logs/${id}`);
       if (result.code === 200) {
         return;
       }

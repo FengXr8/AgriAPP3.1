@@ -18,7 +18,9 @@ export class AuthService {
     const request: LoginRequest = { phone, password };
     const response: ApiResponse<AuthResponse> = await apiClient.post<AuthResponse>(
       '/api/auth/login',
-      request
+      request,
+      undefined,
+      true // 跳过 Authorization header，因为登录请求不需要认证
     );
 
     if (response.code !== 200 || !response.data) {

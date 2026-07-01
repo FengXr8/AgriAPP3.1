@@ -23,6 +23,8 @@ type TabParamList = {
   '病虫害识别': { showHistory?: boolean } | undefined;
   '作物管理': undefined;
   '我的': undefined;
+  Calendar: undefined;
+  TaskDetail: { taskId: string };
   PrivacyPolicy: undefined;
   UserAgreement: undefined;
 };
@@ -78,7 +80,7 @@ export default function ProfileScreen() {
     {
       title: '工具与服务',
       items: [
-        { name: '农事日历', icon: 'calendar', isPlaceholder: true },
+        { name: '农事日历', icon: 'calendar', target: 'Calendar' },
         { name: '离线数据', icon: 'cloud-download', isPlaceholder: true },
         { name: '我的二维码', icon: 'qr-code', isPlaceholder: true, badge: 'NEW' },
       ],
@@ -95,11 +97,12 @@ export default function ProfileScreen() {
 
   const handleMenuPress = (item: MenuGroup['items'][0]) => {
     if (item.target) {
-      // 只有"病虫害识别"需要传递 showHistory 参数，其他目标无需参数
       if (item.target === '病虫害识别' && item.targetParams) {
         navigation.navigate('病虫害识别', item.targetParams);
+      } else if (item.target === 'Calendar') {
+        navigation.navigate('Calendar');
       } else {
-        navigation.navigate(item.target as keyof TabParamList);
+        (navigation as any).navigate(item.target);
       }
     } else if (item.name === '我的二维码') {
       setShowQRCode(true);
@@ -196,7 +199,7 @@ export default function ProfileScreen() {
             <Text style={styles.taskTitle}>今日任务</Text>
             <Text style={styles.taskDesc}>待完成 {pendingTaskCount} 项农事任务</Text>
           </View>
-          <TouchableOpacity style={styles.taskButton}>
+          <TouchableOpacity style={styles.taskButton} onPress={() => navigation.navigate('Calendar')}>
             <Text style={styles.taskButtonText}>查看</Text>
             <Ionicons name="chevron-forward" size={18} color="#4CAF50" />
           </TouchableOpacity>

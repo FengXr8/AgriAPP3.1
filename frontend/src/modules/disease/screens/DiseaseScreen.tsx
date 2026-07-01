@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, Modal, Alert, Share, Image } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, Modal, Alert, Share, Image, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import type { RecognitionResult, RecognitionHistoryItem, ControlSuggestion, DangerLevel } from '../../../domain/types';
@@ -39,6 +39,7 @@ export default function DiseaseScreen() {
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
   const [selectedSuggestionTab, setSelectedSuggestionTab] = useState<'prevention' | 'chemical' | 'biological'>('prevention');
   const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // 处理导航参数：如果 showHistory 为 true，直接显示识别历史
   useEffect(() => {
@@ -69,10 +70,35 @@ export default function DiseaseScreen() {
   };
 
   const handleScan = async (type: 'camera' | 'gallery') => {
-    // 清理之前的进度 interval
     if (progressIntervalRef.current) {
       clearInterval(progressIntervalRef.current);
       progressIntervalRef.current = null;
+    }
+
+    if (Platform.OS === 'web') {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.capture = type === 'camera' ? 'environment' : '';
+      input.style.display = 'none';
+
+      input.onchange = async (event) => {
+        const target = event.target as HTMLInputElement;
+        const file = target.files?.[0];
+        if (file) {
+          const imageUri = URL.createObjectURL(file);
+          proceedWithRecognition(imageUri, type);
+        }
+        document.body.removeChild(input);
+      };
+
+      input.oncancel = () => {
+        document.body.removeChild(input);
+      };
+
+      document.body.appendChild(input);
+      input.click();
+      return;
     }
 
     let imageUri: string | null = null;
@@ -188,13 +214,19 @@ export default function DiseaseScreen() {
     const source = type === 'camera' ? 'camera' : 'album';
 
     recognitionService.uploadImage(imageUri, source)
-      .then((recognitionResult) => {
+      .then((uploadResult) => {
         if (progressIntervalRef.current) {
           clearInterval(progressIntervalRef.current);
           progressIntervalRef.current = null;
         }
         setProgress(100);
 
+        if (uploadResult) {
+          return recognitionService.getResult(uploadResult.id);
+        }
+        throw new Error('上传结果为空');
+      })
+      .then((recognitionResult) => {
         if (recognitionResult) {
           const newResult: DiseaseResult = {
             name: recognitionResult.pestName,

@@ -1,15 +1,12 @@
 import type { RecognitionResult, RecognitionStatus, RecognitionHistoryItem, ControlSuggestion } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 import * as ImageManipulator from 'expo-image-manipulator';
 
-// 后端数据转换为前端格式
 const convertResult = (item: any): RecognitionResult => {
-  // 将 0.92 转换为 "92%"
   const confidenceStr = item.confidence != null
     ? `${Math.round(item.confidence * 100)}%`
     : '0%';
 
-  // 根据置信度估算危险等级
   let dangerLevel: 'high' | 'medium' | 'low' = 'medium';
   if (item.confidence >= 0.9) {
     dangerLevel = 'high';
@@ -39,12 +36,7 @@ export interface RecognitionUploadResult {
 export const recognitionService = {
   uploadImage: async (imageUri: string, source: 'camera' | 'album' = 'camera'): Promise<RecognitionUploadResult> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/recognitions/mock`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageUri, source }),
-      });
-      const result = await response.json();
+      const result = await apiClient.post<{ id: string; status: RecognitionStatus }>('/api/recognitions/mock', { imageUri, source });
       if (result.code === 200 && result.data) {
         return { id: result.data.id, status: result.data.status };
       }
@@ -57,11 +49,7 @@ export const recognitionService = {
 
   getResult: async (id: string): Promise<RecognitionResult> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/recognitions/${id}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any>(`/api/recognitions/${id}`);
       if (result.code === 200 && result.data) {
         return convertResult(result.data);
       }
@@ -74,11 +62,7 @@ export const recognitionService = {
 
   getSuggestion: async (recognitionId: string): Promise<ControlSuggestion> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/recognitions/${recognitionId}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any>(`/api/recognitions/${recognitionId}`);
       if (result.code === 200 && result.data?.suggestion) {
         const sug = result.data.suggestion;
         return {
@@ -105,11 +89,7 @@ export const recognitionService = {
 
   getHistory: async (userId?: string): Promise<RecognitionHistoryItem[]> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/recognitions`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const result = await response.json();
+      const result = await apiClient.get<any[]>('/api/recognitions');
       if (result.code === 200 && Array.isArray(result.data)) {
         const converted = result.data.map(convertResult);
         return converted as RecognitionHistoryItem[];

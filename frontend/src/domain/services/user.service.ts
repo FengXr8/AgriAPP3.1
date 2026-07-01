@@ -1,19 +1,14 @@
 import type { User, UserStats } from '../types';
-import { API_BASE_URL } from './config';
+import { apiClient } from './api-client';
 
 export interface UserService {
   getCurrentUser: () => Promise<User>;
   getUserStats: () => Promise<UserStats>;
 }
 
-// 获取当前用户信息
 export const getCurrentUser = async (): Promise<User> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/profile`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    const result = await response.json();
+    const result = await apiClient.get<User>('/api/profile');
     if (result.code === 200 && result.data) {
       return result.data as User;
     }
@@ -24,14 +19,9 @@ export const getCurrentUser = async (): Promise<User> => {
   }
 };
 
-// 获取用户统计数据
 export const getUserStats = async (): Promise<UserStats> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/profile/stats`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    const result = await response.json();
+    const result = await apiClient.get<UserStats>('/api/profile/stats');
     if (result.code === 200 && result.data) {
       return result.data as UserStats;
     }

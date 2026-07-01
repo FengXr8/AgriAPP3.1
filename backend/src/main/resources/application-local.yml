@@ -12,6 +12,7 @@ spring:
       - classpath:db/migration
       - classpath:db/seed/local
     out-of-order: true
+    validate-on-migrate: false
 
 agri:
   auth:

@@ -16,6 +16,8 @@ import CropScreen from '../modules/crop/screens/CropScreen';
 import ProfileScreen from '../modules/profile/screens/ProfileScreen';
 import PrivacyPolicyScreen from '../modules/profile/screens/PrivacyPolicyScreen';
 import UserAgreementScreen from '../modules/profile/screens/UserAgreementScreen';
+import CalendarScreen from '../modules/calendar/screens/CalendarScreen';
+import TaskDetailScreen from '../modules/calendar/screens/TaskDetailScreen';
 import LoginScreen from '../modules/auth/screens/LoginScreen';
 import RegisterScreen from '../modules/auth/screens/RegisterScreen';
 
@@ -41,6 +43,8 @@ function ProfileStackNavigator() {
   return (
     <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
       <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
+      <ProfileStack.Screen name="Calendar" component={CalendarScreen} />
+      <ProfileStack.Screen name="TaskDetail" component={TaskDetailScreen} />
       <ProfileStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <ProfileStack.Screen name="UserAgreement" component={UserAgreementScreen} />
     </ProfileStack.Navigator>

@@ -44,13 +44,14 @@ export class ApiClient {
   async request<T>(
     endpoint: string,
     options: {
-      method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+      method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
       body?: any;
       headers?: Record<string, string>;
       signal?: AbortSignal;
+      skipAuth?: boolean; // 是否跳过添加 Authorization header
     } = {}
   ): Promise<ApiResponse<T>> {
-    const { method = 'GET', body, headers = {}, signal } = options;
+    const { method = 'GET', body, headers = {}, signal, skipAuth = false } = options;
 
     const token = await this.getToken();
 
@@ -59,7 +60,7 @@ export class ApiClient {
       ...headers,
     };
 
-    if (token) {
+    if (token && !skipAuth) {
       defaultHeaders['Authorization'] = `Bearer ${token}`;
     }
 
@@ -74,6 +75,9 @@ export class ApiClient {
     }
 
     try {
+      console.log(`[apiClient] Request: ${method} ${API_BASE_URL}${endpoint}`);
+      console.log(`[apiClient] Token present: ${!!token}`);
+      
       const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
 
       if (response.status === 401) {
@@ -84,14 +88,19 @@ export class ApiClient {
       const data: ApiResponse<T> = await response.json();
 
       if (!response.ok) {
+        console.error(`[apiClient] Response error: ${response.status} - ${JSON.stringify(data)}`);
         throw new Error(data.message || 'Request failed');
       }
 
       return data;
     } catch (error) {
+      console.error(`[apiClient] Fetch error:`, error);
       if (error instanceof Error) {
         if (error.message === 'UNAUTHORIZED') {
           throw error;
+        }
+        if (error.message === 'Failed to fetch') {
+          throw new Error('网络连接失败，请检查网络');
         }
       }
       throw error;
@@ -102,8 +111,8 @@ export class ApiClient {
     return this.request<T>(endpoint, { method: 'GET', signal });
   }
 
-  async post<T>(endpoint: string, body: any, signal?: AbortSignal): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'POST', body, signal });
+  async post<T>(endpoint: string, body: any, signal?: AbortSignal, skipAuth?: boolean): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, { method: 'POST', body, signal, skipAuth });
   }
 
   async put<T>(endpoint: string, body: any, signal?: AbortSignal): Promise<ApiResponse<T>> {

@@ -1,1 +1,1 @@
-export const API_BASE_URL = 'http://10.38.6.70:8080';
+export const API_BASE_URL = 'http://10.41.11.133:8080';

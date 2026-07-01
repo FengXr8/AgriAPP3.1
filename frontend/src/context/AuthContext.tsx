@@ -31,11 +31,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const loadAuthState = async () => {
       try {
-        await storageService.removeItem(TOKEN_KEY);
-        await storageService.removeItem(REFRESH_TOKEN_KEY);
-        await storageService.removeItem(USER_KEY);
+        const savedToken = await storageService.getItem(TOKEN_KEY);
+        const savedUser = await storageService.getItem(USER_KEY);
+
+        if (savedToken && savedUser) {
+          try {
+            const parsedUser = JSON.parse(savedUser);
+            setToken(savedToken);
+            setUser(parsedUser);
+            apiClient.setToken(savedToken);
+          } catch {
+            await storageService.removeItem(TOKEN_KEY);
+            await storageService.removeItem(REFRESH_TOKEN_KEY);
+            await storageService.removeItem(USER_KEY);
+          }
+        }
       } catch (error) {
-        console.error('Failed to clear auth state:', error);
+        console.error('Failed to load auth state:', error);
       } finally {
         setIsLoading(false);
       }
@@ -47,6 +59,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(async (phone: string, password: string) => {
     try {
       setIsLoading(true);
+
+      // 在登录前清除旧的认证状态，确保登录请求不带旧的 Authorization header
+      await storageService.removeItem(TOKEN_KEY);
+      await storageService.removeItem(REFRESH_TOKEN_KEY);
+      await storageService.removeItem(USER_KEY);
+      await apiClient.removeToken();
+      setUser(null);
+      setToken(null);
+
       const authResponse = await authService.login(phone, password);
 
       const { accessToken, refreshToken, user: authUser } = authResponse;

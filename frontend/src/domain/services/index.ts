@@ -7,3 +7,4 @@ export { climateService } from './climate.service';
 export { taskReminderService } from './task-reminder.service';
 export { farmService } from './farm.service';
 export { farmSelectionService } from './farm-selection.service';
+export { taskService } from './task.service';
